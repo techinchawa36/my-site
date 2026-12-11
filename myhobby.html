@@ -74,7 +74,7 @@
     body.dark {
       --bg: #050c21;
       --surface: #1b244d;
-      --ink: #f5f5f4;
+      --ink: #faeca7;
       --accent: #fb923c;
     }
     #bmi label { display: block; margin: 8px 0; }
@@ -98,10 +98,10 @@
   <main>
     <section id="about">
       <h2>About</h2>
-      <p>Cryptic Crossword is a crossword.</p>
+      <p>Cryptic Crossword is a crossword which each clue is a word puzzle.</p>
     </section>
     <section id="tips">
-      <h2>เคล็ดลับง่าย ๆ</h2>
+      <h2>What makes a cryptic?</h2>
       <div class="cards">
         <article class="card">
           <h3>Definition</h3>
@@ -119,10 +119,10 @@
     </section>
     <section id="bmi">
       <h2>Par Checker</h2>
-      <p>กรอกน้ำหนักและส่วนสูง แล้วกดปุ่ม</p>
-      <label>น้ำหนัก (กิโลกรัม) <input id="weight" type="number" placeholder="เช่น 50"></label>
-      <label>ส่วนสูง (เซนติเมตร) <input id="height" type="number" placeholder="เช่น 160"></label>
-      <button id="bmiBtn" class="btn">คำนวณ</button>
+      <p>Enter and press the button</p>
+      <label>Time took to finish (seconds)<input id="weight" type="number" placeholder="i.e. 15"></label>
+      <label>Number of cryptics (cryptics)<input id="height" type="number" placeholder="i.e. 20"></label>
+      <button id="bmiBtn" class="btn">Par</button>
       <p id="bmiResult"></p>
     </section>
     <section id="gallery">
@@ -157,9 +157,9 @@ But in this example we do, so, looking at the indicator, beginners is a selectio
     const bmiResult = document.querySelector("#bmiResult");
     bmiBtn.addEventListener("click", function () {
       const weight = Number(weightInput.value);
-      const height = Number(heightInput.value) / 100;
-      const bmi = weight / (height * height);
-      bmiResult.textContent = "BMI ของคุณคือ " + bmi.toFixed(1);
+      const height = Number(heightInput.value) / 60;
+      const bmi = height /weight ;
+      bmiResult.textContent = "Your par is " + bmi.toFixed(1);
     });
   </script>
 </body>
