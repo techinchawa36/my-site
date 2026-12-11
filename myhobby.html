@@ -84,7 +84,7 @@
 <body>
   <header>
     <h1>Cryptic Crosswords</h1>
-    <p>One cryptic, one miute, one "aha!!!"</p>
+    <p>One cryptic, one miute, one "aha!!!" moment</p>
     <button id="themeBtn" class="btn">Dark Mode</button>
     <h1>Contents</h1>
     <nav>      
@@ -132,7 +132,7 @@
     <section id="faq">
       <h2>Example Cryptic </h2>
       <h3>Sharing these unique clues keeps beginners baffled (5)</h3>
-      <button id="faqBtn" class="btn" aria-expanded="false">check</button>
+      <button id="faqBtn" class="btn" aria-expanded="false">Reveal Answer</button>
       <p id="faqAnswer" class="hidden">Normally when you try and solve a cryptic clue, you won't know which parts are the definition, fodder and indicator. 
 But in this example we do, so, looking at the indicator, beginners is a selection indicator- telling us to take the 'beginning' letters of the fodder - Sharing these unique clues keeps. When we do this, we get the word STUCK, which is a way of saying baffled!</p>
     </section>
@@ -157,7 +157,7 @@ But in this example we do, so, looking at the indicator, beginners is a selectio
     bmiBtn.addEventListener("click", function () {
       const weight = Number(weightInput.value)*60;
       const height = Number(heightInput.value);
-      const bmi = height / weight ;
+      const bmi = weight / height ;
       bmiResult.textContent = "Your par is " + bmi.toFixed(1);
     });
   </script>
