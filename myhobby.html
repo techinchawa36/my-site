@@ -130,7 +130,7 @@
        <img src="crossword1.jpg" alt="Crossword 1" width="480">
     </section>
     <section id="faq">
-      <h2>sigma</h2>
+      <h2>Example Cryptic </h2>
       <h3>Sharing these unique clues keeps beginners baffled (5)</h3>
       <button id="faqBtn" class="btn" aria-expanded="false">check</button>
       <p id="faqAnswer" class="hidden">Normally when you try and solve a cryptic clue, you won't know which parts are the definition, fodder and indicator. 
@@ -155,8 +155,8 @@ But in this example we do, so, looking at the indicator, beginners is a selectio
     const heightInput = document.querySelector("#height");
     const bmiResult = document.querySelector("#bmiResult");
     bmiBtn.addEventListener("click", function () {
-      const weight = Number(weightInput.value);
-      const height = Number(heightInput.value) * 60;
+      const weight = Number(weightInput.value)*60;
+      const height = Number(heightInput.value);
       const bmi = height / weight ;
       bmiResult.textContent = "Your par is " + bmi.toFixed(1);
     });
