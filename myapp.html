@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>บันทึกออกกำลังกาย</title>
+  <style>
+    body { font-family: sans-serif; background: #f0fdf4; color: #1f2937; padding: 20px; }
+    .card { background: white; border-radius: 12px; padding: 16px 20px; max-width: 420px; }
+    h1 { color: #15803d; font-size: 24px; margin: 0 0 12px; }
+    label { display: block; margin: 8px 0; }
+    input, select, textarea { font: inherit; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
+    button { background: #15803d; color: white; border: 0; border-radius: 8px; padding: 8px 16px; font: inherit; cursor: pointer; margin: 6px 6px 0 0; }
+    #result { font-weight: bold; }
+    input[type=number] { width: 90px; }
+    .goal { color: #15803d; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>บันทึกออกกำลังกาย</h1>
+    <label>กิจกรรม
+      <select id="activity">
+        <option>วิ่ง</option>
+        <option>เดินเร็ว</option>
+        <option>กระโดดเชือก</option>
+        <option>ว่ายน้ำ</option>
+      </select>
+    </label>
+    <label>กี่นาที <input id="minutes" type="number" min="1"></label>
+    <button id="addBtn">บันทึก</button>
+    <button id="resetBtn">เริ่มสัปดาห์ใหม่</button>
+    <p id="total"></p>
+    <p id="last"></p>
+    <p id="count"></p>
+    <p id="message"></p>
+  </div>
+
+  <script>
+    const goal = 200;   // เป้าหมาย 200 นาทีต่อสัปดาห์
+    const totalEl = document.querySelector("#total");
+    const lastEl = document.querySelector("#last");
+    const message = document.querySelector("#message");
+    const countEl = document.querySelector("#count");
+
+    // ดึงข้อมูลเดิม: localStorage เก็บเป็นข้อความ จึงใช้ Number และถ้ายังไม่มี (null) ให้เป็น 0
+    let total = Number(localStorage.getItem("totalMinutes")) || 0;
+    let last = localStorage.getItem("lastActivity") || "-";
+    let count = Number(localStorage.getItem("count")) || 0;
+
+    function show() {
+      totalEl.textContent = "สัปดาห์นี้รวม " + total + " นาที";
+      lastEl.textContent = "ล่าสุด: " + last;
+      countEl.textContent = "ออกกำลังกายไปแล้ว " + count + " ครั้ง";
+      if (total >= goal) {
+        message.className = "goal";
+        message.textContent = "ครบเป้าหมาย " + goal + " นาทีแล้ว เก่งมาก!";
+      } else {
+        message.className = "";
+        message.textContent = "อีก " + (goal - total) + " นาทีจะครบเป้าหมาย";
+      }
+    }
+    show();
+
+    document.querySelector("#addBtn").addEventListener("click", function () {
+      const activity = document.querySelector("#activity").value;
+      const minutes = Number(document.querySelector("#minutes").value);
+      if (minutes <= 0) {
+        message.textContent = "กรุณากรอกจำนวนนาทีให้มากกว่า 0";
+        return;
+      }
+      total = total + minutes;
+      last = activity + " " + minutes + " นาที";
+      localStorage.setItem("totalMinutes", total);
+      count = count + 1;
+      localStorage.setItem("lastActivity", last);
+      localStorage.setItem("count", count);
+      show();
+    });
+
+    document.querySelector("#resetBtn").addEventListener("click", function () {
+      total = 0;
+      last = "-";
+      localStorage.removeItem("totalMinutes");
+      count = 0;
+      localStorage.removeItem("lastActivity");
+      localStorage.removeItem("count");
+      show();
+    });
+  </script>
+</body>
+</html>
