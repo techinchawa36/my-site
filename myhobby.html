@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>web </title>
+  <style>    
+    * { box-sizing: border-box; }
+    :root {
+      --bg: #fffaf3;
+      --surface: #ffffff;
+      --ink: #2b2118;
+      --accent: #c2410c;
+    }
+    body {
+      margin: 0;
+      font-family: "Prompt", Tahoma, sans-serif;
+      line-height: 1.6;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    header, main, footer {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    h1, h2 { color: var(--accent); }
+    .card {
+      background: var(--surface);
+      padding: 16px;
+      border: 1px solid #e7dccd;
+      border-radius: 12px;
+    }
+    img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 12px;
+    }
+    nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    nav a {
+      color: var(--accent);
+      padding: 6px 14px;
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      text-decoration: none;
+    }
+    nav a:hover {
+      background: var(--accent);
+      color: var(--surface);
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 600px) {
+      .cards { grid-template-columns: 1fr; }
+      nav { flex-direction: column; }
+    }
+    .btn {
+      background: var(--accent);
+      color: var(--surface);
+      border: 0;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font: inherit;
+      cursor: pointer;
+    }
+    .hidden { display: none; }
+    body.dark {
+      --bg: #1c1917;
+      --surface: #292524;
+      --ink: #f5f5f4;
+      --accent: #fb923c;
+    }
+    #bmi label { display: block; margin: 8px 0; }
+    #bmi input { font: inherit; padding: 6px 10px; width: 120px; }
+  </style>
+</head>
+<body>
+  <header>
+    <p>ชวนเพื่อนมาขยับร่างกาย จากเด็ก ม.4 ที่ชอบออกกำลังกาย</p>
+    <button id="themeBtn" class="btn">สลับโหมดสี</button>
+    <h1> gg</h1>
+    <nav>      
+      <a href="#about">แนะนำ</a>
+      <a href="#tips">เคล็ดลับ</a>
+      <a href="#bmi">BMI</a>
+      <a href="#gallery">รูปภาพ</a>
+      <a href="#faq">คำถาม</a>
+    </nav>
+  </header>
+  <main>
+    <section id="about">
+      <h2>ss</h2>
+      <p>เริ่มจากวิ่งรอบสนามโรงเรียนกับเพื่อนตอนเย็น ตอนนี้ออกกำลังกายสัปดาห์ละ 3 วัน รู้สึกสดชื่นและนอนหลับดีขึ้น</p>
+    </section>
+    <section id="tips">
+      <h2>เคล็ดลับง่าย ๆ</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>อบอุ่นร่างกายก่อน</h3>
+          <p>ยืดเหยียดและเดินช้า ๆ 5 นาที ช่วยลดการบาดเจ็บ</p>
+        </article>
+          <article class="card">
+          <h3>อบอุ่นร่างกายก่อน</h3>
+          <p>ยืดเหยียดและเดินช้า ๆ 5 นาที ช่วยลดการบาดเจ็บ</p>
+        </article>
+          <article class="card">
+          <h3>อบอุ่นร่างกายก่อน</h3>
+          <p>ยืดเหยียดและเดินช้า ๆ 5 นาที ช่วยลดการบาดเจ็บ</p>
+        </article>
+      </div>
+    </section>
+    <section id="bmi">
+      <h2>คำนวณ BMI</h2>
+      <p>กรอกน้ำหนักและส่วนสูง แล้วกดปุ่ม</p>
+      <label>น้ำหนัก (กิโลกรัม) <input id="weight" type="number" placeholder="เช่น 50"></label>
+      <label>ส่วนสูง (เซนติเมตร) <input id="height" type="number" placeholder="เช่น 160"></label>
+      <button id="bmiBtn" class="btn">คำนวณ</button>
+      <p id="bmiResult"></p>
+    </section>
+    <section id="gallery">
+      <h2>ภาพ </h2>
+       <img src="track.jpg" alt="ลู่วิ่งในสนามโรงเรียนตอนเย็น" width="480">
+      <h3>เข้ายิมไหม</h3>
+    </section>
+    <section id="faq">
+      <h2>sigma</h2>
+      <h3>ต้องเข้ายิมไหม?</h3>
+      <button id="faqBtn" class="btn" aria-expanded="false">check</button>
+      <p id="faqAnswer" class="hidden">ไม่ต้อง เดินเร็ว วิ่ง หรือกระโดดเชือกที่บ้านก็เริ่มได้เลย สำคัญคือทำสม่ำเสมอ</p>
+    </section>
+  </main>
+   <footer>
+    <p>จัดทำโดย ชื่อ-สกุล ชั้น เลขที่</p>
+  </footer>
+  <script>    
+    const faqBtn = document.querySelector("#faqBtn");
+    const faqAnswer = document.querySelector("#faqAnswer");
+    faqBtn.addEventListener("click", function () {
+      faqAnswer.classList.toggle("hidden");
+    });
+    const themeBtn = document.querySelector("#themeBtn");
+    themeBtn.addEventListener("click", function () {
+      document.body.classList.toggle("dark");
+    });
+    const bmiBtn = document.querySelector("#bmiBtn");
+    const weightInput = document.querySelector("#weight");
+    const heightInput = document.querySelector("#height");
+    const bmiResult = document.querySelector("#bmiResult");
+    bmiBtn.addEventListener("click", function () {
+      const weight = Number(weightInput.value);
+      const height = Number(heightInput.value) / 100;
+      const bmi = weight / (height * height);
+      bmiResult.textContent = "BMI ของคุณคือ " + bmi.toFixed(1);
+    });
+  </script>
+</body>
+</html>
