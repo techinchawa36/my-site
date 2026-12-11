@@ -75,7 +75,7 @@
       --bg: #050c21;
       --surface: #1b244d;
       --ink: #faeca7;
-      --accent: #fb923c;
+      --accent: #d1daeb;
     }
     #bmi label { display: block; margin: 8px 0; }
     #bmi input { font: inherit; padding: 6px 10px; width: 120px; }
@@ -119,8 +119,8 @@
     </section>
     <section id="bmi">
       <h2>Par Checker</h2>
-      <p>Enter and press the button</p>
-      <label>Time took to finish (seconds)<input id="weight" type="number" placeholder="i.e. 15"></label>
+      <p>Enter the values and press the button</p>
+      <label>Time took to finish (minutes)<input id="weight" type="number" placeholder="i.e. 15"></label>
       <label>Number of cryptics (cryptics)<input id="height" type="number" placeholder="i.e. 20"></label>
       <button id="bmiBtn" class="btn">Par</button>
       <p id="bmiResult"></p>
@@ -156,7 +156,7 @@ But in this example we do, so, looking at the indicator, beginners is a selectio
     const bmiResult = document.querySelector("#bmiResult");
     bmiBtn.addEventListener("click", function () {
       const weight = Number(weightInput.value);
-      const height = Number(heightInput.value) / 60;
+      const height = Number(heightInput.value) * 60;
       const bmi = height / weight ;
       bmiResult.textContent = "Your par is " + bmi.toFixed(1);
     });
