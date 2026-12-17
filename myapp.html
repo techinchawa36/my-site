@@ -3,17 +3,54 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>บันทึกออกกำลังกาย</title>
+  <title>เช็คส่งงาน</title>
   <style>
-    body { font-family: sans-serif; background: #f0fdf4; color: #1f2937; padding: 20px; }
-    .card { background: white; border-radius: 12px; padding: 16px 20px; max-width: 420px; }
-    h1 { color: #15803d; font-size: 24px; margin: 0 0 12px; }
-    label { display: block; margin: 8px 0; }
-    input, select, textarea { font: inherit; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
-    button { background: yellow; color: white; border: 0; border-radius: 8px; padding: 8px 16px; font: inherit; cursor: pointer; margin: 6px 6px 0 0; }
-    #result { font-weight: bold; }
-    input["type=number"] { width: 90px; }
-    .goal { color: yellow; }
+    body { 
+      font-family: sans-serif; 
+      background: #f0fdf4; 
+      color: #1f2937; 
+      padding: 20px; 
+    }
+    .card { 
+      background: white; 
+      border-radius: 12px; 
+      padding: 16px 20px; 
+      max-width: 420px; 
+    }
+    h1 { 
+      color: #15803d; 
+      font-size: 24px; 
+      margin: 0 0 12px;
+    }
+    label { 
+      display: block; 
+      margin: 8px 0;
+    }
+    input, select, textarea { 
+      font: inherit; 
+      padding: 6px 10px; 
+      border: 1px solid #cbd5e1; 
+      border-radius: 8px; 
+    }
+    button {
+      background: yellow;
+      color: white; 
+      border: 0;
+      border-radius: 8px; 
+      padding: 8px 16px; 
+      font: inherit;
+      cursor: pointer;
+      margin: 6px 6px 0 0;
+    }
+    #result { 
+      font-weight: bold; 
+    }
+    input["type=number"] { 
+      width: 90px; 
+    }
+    .goal { 
+      color: yellow; 
+    }
   </style>
 </head>
 <body>
@@ -39,13 +76,11 @@
     <p>จัดทำโดย เตชินณ์ ชวาลา ชั้น ม.4/8 เลขที่ 13</p>
   </footer>
   <script>
-    const goal = 200;   // เป้าหมาย 200 นาทีต่อสัปดาห์
+    const goal = 200;
     const totalEl = document.querySelector("#total");
     const lastEl = document.querySelector("#last");
     const message = document.querySelector("#message");
     const countEl = document.querySelector("#count");
-
-    // ดึงข้อมูลเดิม: localStorage เก็บเป็นข้อความ จึงใช้ Number และถ้ายังไม่มี (null) ให้เป็น 0
     let total = Number(localStorage.getItem("totalMinutes")) || 0;
     let last = localStorage.getItem("lastActivity") || "-";
     let count = Number(localStorage.getItem("count")) || 0;
