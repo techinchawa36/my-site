@@ -14,12 +14,6 @@
     .box {
       margin: 15px
     }
-    .card { 
-      background: white; 
-      border-radius: 12px; 
-      padding: 16px 20px; 
-      max-width: 420px; 
-    }
     h1 { 
       color: #15803d; 
       font-size: 24px; 
@@ -58,74 +52,101 @@
 </head>
 <body>
   <div class="box">
-    <h1>บันทึกออกกำลังกาย</h1>
-    <label>กิจกรรม
-      <select id="activity">
-        <option>วิ่ง</option>
-        <option>เดินเร็ว</option>
-        <option>กระโดดเชือก</option>
-        <option>ว่ายน้ำ</option>
+    <h1>เช็คส่งงาน</h1>
+    <label>กรอกเลขที่
+      <input id="numinput" type="number">
+    </label>
+    <label>เลือกสถานะ
+      <select id="status">
+        <option value="submitted">ส่งแล้ว</option>
+        <option value="unsubmitted">ยกเลิกส่ง</option>
       </select>
     </label>
-    <label>กี่นาที <input id="minutes" type="number" min="1"></label>
-    <button id="addBtn">บันทึก</button>
-    <button id="resetBtn">เริ่มสัปดาห์ใหม่</button>
-    <p id="total"></p>
-    <p id="last"></p>
-    <p id="count"></p>
-    <p id="message"></p>
+    <p id="warningMsg"></p>
+
+    <button id="addBtn">บันทสึถะก</button>
+    <button id="resetBtn">ล้างข้อมูล</button>
+    <p id="sentcounter"></p>
+    <p id="missingcounter"></p>
+    <p id="sent"></p>
+    <p id="missing"></p>
   </div>
   <footer>
     <p>จัดทำโดย เตชินณ์ ชวาลา ชั้น ม.4/8 เลขที่ 13</p>
   </footer>
   <script>
-    const goal = 200;
-    const totalEl = document.querySelector("#total");
-    const lastEl = document.querySelector("#last");
-    const message = document.querySelector("#message");
-    const countEl = document.querySelector("#count");
-    let total = Number(localStorage.getItem("totalMinutes")) || 0;
-    let last = localStorage.getItem("lastActivity") || "-";
-    let count = Number(localStorage.getItem("count")) || 0;
+    const studentNoInput = document.getElementById('numinput');
+    const statusSelect = document.getElementById('status');
+    const warningMsg = document.getElementById('warningMsg');
+    const saveBtn = document.getElementById('addBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const submittedCount = document.getElementById('sentcounter');
+    const missingCount = document.getElementById('missingcounter');
+    const submittedListDisplay = document.getElementById('sent');
+    const missingListDisplay = document.getElementById('missing');
+    const TOTAL_STUDENTS = 40;
 
-    function show() {
-      totalEl.textContent = "สัปดาห์นี้รวม " + total + " นาที";
-      lastEl.textContent = "ล่าสุด: " + last;
-      countEl.textContent = "ออกกำลังกายไปแล้ว " + count + " ครั้ง";
-      if (total >= goal) {
-        message.className = "goal";
-        message.textContent = "ครบเป้าหมาย " + goal + " นาทีแล้ว เก่งมาก!";
+    let submittedList = JSON.parse(localStorage.getItem('submittedStudents')) || [];
+    updateDisplay();
+
+    studentNoInput.addEventListener('input', function () {
+      const num = Number(studentNoInput.value);
+      if (studentNoInput.value !== '' && (num < 1 || num > TOTAL_STUDENTS || !Number.isInteger(num))) {
+        warningMsg.textContent = `กรุณากรอกเลขที่ระหว่าง 1 ถึง ${TOTAL_STUDENTS} เท่านั้น`;
       } else {
-        message.className = "";
-        message.textContent = "อีก " + (goal - total) + " นาทีจะครบเป้าหมาย";
+        warningMsg.textContent = '';
       }
-    }
-    show();
-
-    document.querySelector("#addBtn").addEventListener("click", function () {
-      const activity = document.querySelector("#activity").value;
-      const minutes = Number(document.querySelector("#minutes").value);
-      if (minutes <= 0) {
-        message.textContent = "กรุณากรอกจำนวนนาทีให้มากกว่า 0";
-        return;
-      }
-      total = total + minutes;
-      last = activity + " " + minutes + " นาที";
-      localStorage.setItem("totalMinutes", total);
-      count = count + 1;
-      localStorage.setItem("lastActivity", last);
-      localStorage.setItem("count", count);
-      show();
     });
 
-    document.querySelector("#resetBtn").addEventListener("click", function () {
-      total = 0;
-      last = "-";
-      localStorage.removeItem("totalMinutes");
-      count = 0;
-      localStorage.removeItem("lastActivity");
-      localStorage.removeItem("count");
-      show();
+    saveBtn.addEventListener('click', function () {
+      const num = Number(studentNoInput.value);
+      const status = statusSelect.value;
+      if (num < 1 || num > TOTAL_STUDENTS || !Number.isInteger(num)) {
+        warningMsg.textContent = 'เลขที่ไม่ถูกต้อง กรุณากรอกใหม่ก่อนบันทึก';
+        return;
+      }
+
+      if (status === 'submitted') {
+        if (submittedList.includes(num)) {
+          warningMsg.textContent = `เลขที่ ${num} บันทึกว่าส่งงานไปแล้ว`;
+          return;
+        }
+        submittedList.push(num);
+        submittedList.sort((a, b) => a - b); 
+        warningMsg.textContent = '';
+      } else if (status === 'unsubmitted') {
+        if (!submittedList.includes(num)) {
+          warningMsg.textContent = `เลขที่ ${num} ยังไม่มีรายชื่อในระบบส่งงาน`;
+          return;
+        }
+        submittedList = submittedList.filter(item => item !== num);
+        warningMsg.textContent = '';
+      }
+
+      localStorage.setItem('submittedStudents', JSON.stringify(submittedList));
+      updateDisplay();
+      studentNoInput.value = '';
+    });
+
+    function updateDisplay() {
+      const missingList = [];
+      for (let i = 1; i <= TOTAL_STUDENTS; i++) {
+        if (!submittedList.includes(i)) {
+          missingList.push(i);
+        }
+      }
+
+      submittedCount.textContent = submittedList.length;
+      missingCount.textContent = missingList.length;
+      submittedListDisplay.textContent = submittedList.length > 0 ? submittedList.join(', ') : '-';
+      missingListDisplay.textContent = missingList.length > 0 ? missingList.join(', ') : 'ส่งทุกคน';
+    }
+
+    resetBtn.addEventListener('click', function () {
+      submittedList = [];
+      localStorage.removeItem('submittedStudents');
+      warningMsg.textContent = '';
+      updateDisplay();
     });
   </script>
 </body>
