@@ -48,7 +48,10 @@
         return;
       }
 
-      info.textContent = "There are " + data.length + " messages";
+      info.textContent = "There are " + data.length + " messages!";
+      if (data.length === 1) {
+        info.textContent= "There is " + data.length + " message!";
+      }
       if (data.length === 0) {
         info.textContent = "No messages yet!";
       }
