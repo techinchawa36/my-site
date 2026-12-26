@@ -16,19 +16,45 @@
     #contentInput { flex: 1; min-width: 180px; }
     #postBtn { background: #1800AD; color: white; border: 0; }
     li button { margin: 6px 0 0 8px; background: white; cursor: pointer; }
+     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); align-items: center; justify-content: center; padding: 16px; }
+ .modal.open { display: flex; }
+ .modal-content { background: white; padding: 20px; border-radius: 12px; max-width: 420px; width: 100%; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+ .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+ .modal-header h2 { margin: 0; color: #1800AD; font-size: 1.2rem; }
+ #closePatchBtn { background: #EEF2FB; border: 0; cursor: pointer; font-weight: bold; }
+ .patch-list { padding-left: 20px; list-style: disc; margin: 0; }
+ .patch-list li { background: none; box-shadow: none; padding: 4px 0; margin: 0; border-radius: 0; }
   </style>
 </head>
 <body>
+  <div class="header">
   <h1>Web Board</h1>
+  <button id="patchBtn">📋 Patch Notes</button>
+  </div>
   <div class="form">
     <input id="nameInput" type="text" placeholder="Name" maxlength="30">
     <input id="contentInput" type="text" placeholder="Message" maxlength="200">
+    <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" placeholder="Password" maxlength="4">
     <button id="postBtn">Post!</button>
   </div>
   <p id="info">Loading...</p>
   <ul id="list"></ul>
+  
+  <div id="patchModal" class="modal">
+  <div class="modal-content">
+  <div class="modal-header">
+  <h2>📋 Patch Notes</h2>
+  <button id="closePatchBtn">✕</button>
+  </div>
+  <ul class="patch-list">
+  <li><strong>v1.1</strong> – Added Dislike (👎).</li>
+  <li><strong>v1.0</strong> – Initial Release.</li>
+  </ul>
+  </div>
+  </div>
 
   <script>
+    document.addEventListener("DOMContentLoaded", () => {
     const SUPABASE_URL = "https://wzpiwdqmsqatixfvelgn.supabase.co";
     const SUPABASE_KEY = "sb_publishable_yxyuc9aTr7bBePlmdej79A_mJo9cEZe";
 
@@ -36,7 +62,24 @@
     const info = document.querySelector("#info");
 
     const list = document.querySelector("#list");
+    
+    const patchModal = document.querySelector("#patchModal");
+    const patchBtn = document.querySelector("#patchBtn");
+    const closePatchBtn = document.querySelector("#closePatchBtn");
 
+    patchBtn.addEventListener("click", function () {
+      patchModal.classList.add("open");
+    });
+
+    closePatchBtn.addEventListener("click", function () {
+      patchModal.classList.remove("open");
+    });
+
+    patchModal.addEventListener("click", function (e) {
+      if (e.target === patchModal) {
+        patchModal.classList.remove("open");
+      }
+    });
     async function loadMessages() {
       const { data, error } = await db
         .from("messages")
@@ -60,23 +103,64 @@
       for (const msg of data) {          
         const li = document.createElement("li");
         li.textContent = msg.name + ": " + msg.content;
-
+        
+        const netLikes = (msg.likes || 0) - (msg.dislikes || 0);
+ const scoreEmoji = netLikes >= 0 ? "👍" : "👎";
+ const scoreSpan = document.createElement("span");
+ scoreSpan.className = "net-likes";
+ scoreSpan.textContent = ` ( ${scoreEmoji} ${netLikes})`;
+ li.appendChild(scoreSpan);
         const likeBtn = document.createElement("button");
         likeBtn.textContent = "👍 " + msg.likes;
         likeBtn.addEventListener("click", function () {
           likeMessage(msg);
         });
         li.appendChild(likeBtn);
+        
+        const dislikeBtn = document.createElement("button");
+        dislikeBtn.textContent = "👎 " + (msg.dislikes || 0);
+        dislikeBtn.addEventListener("click", function () {
+          dislikeMessage(msg);
+        });
+        li.appendChild(dislikeBtn);
+
 
         const delBtn = document.createElement("button");
         delBtn.textContent = "❌ Delete";
-        delBtn.addEventListener("click", function () {
-          if (delBtn.textContent === "❌ Delete") {
-            delBtn.textContent = "Are you sure?";
+        const confirmPinInput = document.createElement("input");
+        confirmPinInput.type = "password";
+        confirmPinInput.inputMode = "numeric";
+        confirmPinInput.maxLength = 4;
+        confirmPinInput.placeholder = "PIN";
+        confirmPinInput.className = "del-pin-input";
+        confirmPinInput.style.display = "none";
+        
+        delBtn.addEventListener("click", function ()  {    
+        // Legacy 
+        if (!msg.pin) {
+            if (delBtn.textContent === "❌ Delete") {
+              delBtn.textContent = "Are you sure?";
+            } else {
+              deleteMessage(msg.id);
+            }
+            return;
+         }
+         if (confirmPinInput.style.display === "none") {
+            confirmPinInput.style.display = "inline-block";
+            confirmPinInput.focus();
+            delBtn.textContent = "Confirm";
           } else {
-            deleteMessage(msg.id);
+            if (confirmPinInput.value === msg.pin) {
+              deleteMessage(msg.id);
+            } else {
+              info.textContent = "Wrong PIN! Cannot delete message.";
+              confirmPinInput.value = "";
+              confirmPinInput.focus();
+            }
           }
         });
+
+        li.appendChild(confirmPinInput);
         li.appendChild(delBtn);
         list.appendChild(li);
       }
@@ -94,6 +178,19 @@
       }
       loadMessages();
     }
+    
+    async function dislikeMessage(msg) {
+        const { error } = await db
+         .from("messages")
+ .update({ dislikes: (msg.dislikes || 0) + 1 })
+ .eq("id", msg.id);
+
+ if (error) {
+ info.textContent = "Dislike Failed!: " + error.message;
+ return;
+ }
+ loadMessages();
+ }
 
     async function deleteMessage(id) {
       const { error } = await db
@@ -114,15 +211,22 @@
     document.querySelector("#postBtn").addEventListener("click", async function () {
       const name = nameInput.value.trim();
       const content = contentInput.value.trim();
+      const pin = pinInput.value.trim();
 
       if (name === "" || content === "") {
         info.textContent = "No Name and/or No Message!";
         return;
       }
+      
+      if (!/^\d{4}$/.test(pin)) {
+        info.textContent = "Please enter a valid 4-digit PIN!";
+        pinInput.focus();
+        return;
+      }
 
       const { error } = await db
         .from("messages")
-        .insert({ name: name, content: content });
+        .insert({ name: name, content: content, pin: pin });
 
       if (error) {
         info.textContent = "Post Failed!: " + error.message;
@@ -134,6 +238,7 @@
     });
 
     loadMessages();
+    });
   </script>
 </body>
 </html>
